@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serviços Diários - PM do Amazonas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0056b3; /* Darker blue for primary actions */
+            --secondary-color: #007bff; /* Bright blue for links/highlights */
+            --accent-color: #28a745; /* Green for success */
+            --danger-color: #dc3545; /* Red for errors/removal */
+            --background-light: #f4f7f6; /* Light background for the page */
+            --background-card: #ffffff; /* White background for cards/forms */
+            --text-dark: #333333;
+            --text-medium: #666666;
+            --text-light: #f8f8f8;
+            --border-color: #e0e0e0;
+            --shadow-light: rgba(0, 0, 0, 0.08);
+            --shadow-medium: rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            background: var(--background-light);
+            font-family: 'Roboto', Arial, sans-serif;
+            padding: 20px;
+            margin: 0;
+            line-height: 1.6;
+            color: var(--text-dark);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 700;
+            font-size: 2.5em;
+            letter-spacing: 0.5px;
+        }
+
+        .instructions {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: var(--background-card);
+            border-radius: 10px;
+            border-left: 5px solid var(--secondary-color);
+            box-shadow: 0 4px 10px var(--shadow-light);
+            font-size: 1.05em;
+            color: var(--text-medium);
+        }
+        .instructions strong {
+            color: var(--primary-color);
+        }
+
+        #lista {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px; /* Increased gap for better spacing */
+            margin-bottom: 30px;
+        }
+
+        .mun {
+            padding: 10px 18px; /* Larger padding for easier clicking */
+            background: var(--background-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px; /* Slightly more rounded corners */
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.3s ease; /* Smoother transition */
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--primary-color);
+            box-shadow: 0 2px 5px var(--shadow-light);
+            text-align: center;
+            min-width: 150px; /* Ensure a minimum width for consistency */
+        }
+
+        .mun:hover {
+            background: #e9f2ff; /* Lighter blue on hover */
+            transform: translateY(-2px); /* More pronounced lift effect */
+            box-shadow: 0 4px 12px var(--shadow-medium);
+            border-color: var(--secondary-color);
+        }
+        .mun:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 5px var(--shadow-light);
+        }
+
+        #map {
+            width: 100%;
+            height: 500px; /* Increased map height for better visibility */
+            margin: 20px auto;
+            display: none;
+            border: 2px solid var(--primary-color);
+            border-radius: 10px;
+            box-shadow: 0 6px 15px var(--shadow-medium);
+        }
+
+        #form, #ocorrencias-section {
+            display: none;
+            background: var(--background-card);
+            padding: 30px; /* More padding */
+            border-radius: 12px;
+            max-width: 700px; /* Increased max-width for forms */
+            margin: 30px auto;
+            box-shadow: 0 8px 20px var(--shadow-medium);
+            position: relative; /* For close button positioning */
+        }
+
+        #form h2, #ocorrencias-section h2 {
+            color: var(--primary-color);
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-size: 2em;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        #form h3, #ocorrencias-section h3 {
+            color: var(--secondary-color);
+            margin-top: 30px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-weight: 700;
+            color: var(--text-dark);
+            font-size: 0.95em;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            margin-top: 4px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1em;
+            color: var(--text-dark);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+            outline: none;
+        }
+
+        .vehicle-row, .efetivo-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); /* Responsive columns */
+            gap: 20px; /* Increased gap */
+            margin-top: 15px;
+        }
+        
+        .vehicle-row label, .efetivo-row label {
+            margin-top: 0; /* Reset margin-top for labels inside grid */
+            font-size: 0.9em;
+            font-weight: 600;
+            color: var(--text-medium);
+        }
+
+        button.submit-btn,
+        button[type="submit"],
+        button.close-btn,
+        button.add-occurrence-btn { /* Renamed for clarity */
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px; /* More rounded buttons */
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 700;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            width: 100%;
+            margin-top: 25px;
+        }
+
+        button.submit-btn,
+        button[type="submit"] {
+            background: var(--primary-color);
+            color: var(--text-light);
+            box-shadow: 0 4px 8px rgba(0, 86, 179, 0.2); /* Shadow for primary buttons */
+        }
+
+        button.submit-btn:hover,
+        button[type="submit"]:hover {
+            background: #004494; /* Darker on hover */
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px rgba(0, 86, 179, 0.3);
+        }
+
+        button.close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--danger-color);
+            color: white;
+            font-size: 0.9em;
+            padding: 8px 15px;
+            width: auto; /* Allow button to size naturally */
+            box-shadow: 0 2px 5px rgba(220, 53, 69, 0.2);
+            border-radius: 6px;
+            margin-top: 0; /* Override default margin-top */
+        }
+        button.close-btn:hover {
+            background: #c82333;
+            transform: translateY(-1px);
+        }
+
+        button.add-occurrence-btn { /* Style for new occurrence button */
+            background: var(--accent-color);
+            color: var(--text-light);
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.2);
+            margin-top: 20px;
+        }
+        button.add-occurrence-btn:hover {
+            background: #218838;
+            transform: translateY(-1px);
+        }
+
+        #ocorrencias-container {
+            max-height: 350px; /* Slightly taller container */
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            border-radius: 8px;
+            background: #fdfdfd;
+            margin-top: 20px;
+        }
+
+        #ocorrencias-container p {
+            text-align: center;
+            color: var(--text-medium);
+            font-style: italic;
+            padding: 20px;
+        }
+
+        .ocorrencia-item {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f9f9f9;
+            box-shadow: 0 2px 6px var(--shadow-light);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .ocorrencia-item strong {
+            color: var(--primary-color);
+            font-size: 1.1em;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .ocorrencia-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .ocorrencia-header strong {
+            font-size: 1.2em;
+            color: var(--primary-color);
+        }
+
+        .ocorrencia-remove-btn {
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: background-color 0.2s ease;
+        }
+        .ocorrencia-remove-btn:hover {
+            background: #c82333;
+        }
+
+        .ocorrencia-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 0.95em;
+        }
+
+        .ocorrencia-details div {
+            padding: 3px 0;
+        }
+        .ocorrencia-details strong {
+            font-weight: 600;
+            color: var(--text-medium);
+            margin-bottom: 0; /* Override default strong margin */
+        }
+
+        .ocorrencia-status {
+            font-weight: 600;
+        }
+        .status-Concluída { color: var(--accent-color); }
+        .status-EmAndamento { color: #ffc107; /* Warning yellow */ }
+        .status-Encaminhada { color: #17a2b8; /* Info blue */ }
+
+        .ocorrencia-description {
+            font-size: 0.95em;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border-color);
+        }
+        .ocorrencia-timestamp {
+            font-size: 0.8em;
+            color: var(--text-medium);
+            text-align: right;
+            margin-top: 10px;
+        }
+
+        /* --- TOAST NOTIFICATIONS --- */
+        #toast-container {
+            position: fixed; 
+            top: 20px; 
+            right: 20px; 
+            z-index: 1000; 
+            display: flex; 
+            flex-direction: column-reverse; /* Novos toasts aparecem abaixo dos antigos */
+        }
+
+        .toast {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            margin-top: 10px; /* Margem entre toasts empilhados */
+            opacity: 0;
+            transform: translateX(100%); /* Começa fora da tela à direita */
+            animation: slideInFadeOut 3.5s forwards; /* 3.5 segundos de duração */
+            position: relative;
+            overflow: hidden;
+            min-width: 280px;
+            max-width: 350px;
+        }
+
+        .toast.success { background-color: var(--accent-color); }
+        .toast.error { background-color: var(--danger-color); }
+        .toast.info { background-color: var(--secondary-color); }
+
+        /* Animação para a barra de progresso do toast */
+        .toast::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background-color: rgba(255, 255, 255, 0.5);
+            animation: countdown 3.3s linear forwards; /* Um pouco menos que a animação principal */
+        }
+
+        /* Keyframes para as animações do toast */
+        @keyframes slideInFadeOut {
+            0% { opacity: 0; transform: translateX(100%); }
+            10% { opacity: 1; transform: translateX(0); }
+            90% { opacity: 1; transform: translateX(0); }
+            100% { opacity: 0; transform: translateX(100%); }
+        }
+
+        @keyframes countdown {
+            0% { width: 100%; }
+            100% { width: 0%; }
+        }
+
+        /* --- SPINNER PARA BOTÕES --- */
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid #fff;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 8px; /* Espaçamento entre spinner e texto */
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* --- ANIMAÇÃO DE REMOÇÃO DE OCORRÊNCIA --- */
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateY(0); height: auto; padding-top: 15px; padding-bottom: 15px; margin-bottom: 15px; }
+            to { opacity: 0; transform: translateY(20px); height: 0; padding-top: 0; padding-bottom: 0; margin-bottom: 0; border: none; }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            .instructions {
+                font-size: 0.95em;
+                padding: 12px;
+            }
+            .mun {
+                min-width: unset;
+                flex-basis: 45%; /* Two columns on smaller screens */
+                font-size: 13px;
+                padding: 8px 10px;
+            }
+            #form, #ocorrencias-section {
+                padding: 20px;
+                margin: 20px auto;
+            }
+            #form h2, #ocorrencias-section h2 {
+                font-size: 1.8em;
+            }
+            #form h3, #ocorrencias-section h3 {
+                font-size: 1.2em;
+            }
+            .vehicle-row, .efetivo-row, .ocorrencia-details {
+                grid-template-columns: 1fr; /* Stack columns on very small screens */
+                gap: 15px;
+            }
+            button.submit-btn,
+            button[type="submit"],
+            button.add-occurrence-btn {
+                font-size: 1em;
+                padding: 10px 20px;
+            }
+            #toast-container {
+                right: 10px;
+                left: 10px;
+                top: 10px;
+            }
+            .toast {
+                min-width: unset;
+                max-width: 90%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            h1 {
+                font-size: 1.8em;
+                margin-bottom: 20px;
+            }
+            .instructions {
+                font-size: 0.9em;
+                padding: 10px;
+            }
+            .mun {
+                flex-basis: 100%; /* Single column on smallest screens */
+            }
+            #map {
+                height: 300px;
+            }
+            #form, #ocorrencias-section {
+                padding: 15px;
+            }
+            .close-btn {
+                top: 10px;
+                right: 10px;
+                padding: 6px 12px;
+            }
+        }
+
+        /* PDF Styles (for print media) */
+        @media print {
+            body {
+                background: none;
+                padding: 0;
+                margin: 0;
+                color: black;
+            }
+            #header, .instructions, #lista, #map, #form, #ocorrencias-section, button, .close-btn, #toast-container {
+                display: none;
+            }
+            .pdf-content {
+                display: block;
+                width: 100%;
+                max-width: 800px;
+                margin: 0 auto;
+                padding: 20px;
+                box-shadow: none;
+                border: none;
+            }
+            .pdf-content h2, .pdf-content h3 {
+                color: #000;
+                text-align: left;
+                border-bottom: 1px solid #ccc;
+                padding-bottom: 5px;
+                margin-bottom: 15px;
+            }
+            .pdf-section {
+                margin-bottom: 20px;
+                padding-bottom: 15px;
+                border-bottom: 1px dashed #eee;
+            }
+            .pdf-data-item {
+                margin-bottom: 5px;
+            }
+            .pdf-data-item strong {
+                display: inline-block;
+                width: 150px;
+                color: #555;
+            }
+            .pdf-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 10px;
+            }
+            .pdf-table th, .pdf-table td {
+                border: 1px solid #ddd;
+                padding: 8px;
+                text-align: left;
+            }
+            .pdf-table th {
+                background-color: #f2f2f2;
+            }
+            .ocorrencia-item {
+                border: 1px solid #ccc;
+                background: #fff;
+                box-shadow: none;
+                page-break-inside: avoid; /* Avoid breaking occurrence items across pages */
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>SERVIÇOS DIÁRIOS - PM DO AMAZONAS</h1>
+    
+    <div id="toast-container"></div> <div class="instructions">
+        <strong>Instruções:</strong> Clique uma vez no município para ver no mapa | Clique duas vezes para abrir o formulário | Clique três vezes para relatório de ocorrências
+    </div>
+    
+    <div id="lista"></div>
+    <div id="map"></div>
+    
+    <form id="form" onsubmit="enviar(event)">
+        <button type="button" class="close-btn" onclick="fecharForm()">✕ Fechar</button>
+        <h2 id="titulo"></h2>
+        <input type="hidden" name="municipio" id="fm-municipio">
+        
+        <label>Data:</label>
+        <input type="date" name="data" required>
+        
+        <label>Supervisor:</label>
+        <input type="text" name="supervisor" required>
+        
+        <label>Turno:</label>
+        <select name="turno" required>
+            <option value="">Selecione o turno</option>
+            <option value="1º Turno">1º Turno (07h–19h)</option>
+            <option value="2º Turno">2º Turno (19h–07h)</option>
+        </select>
+        
+        <label>CI:</label>
+        <input type="text" name="ci" required>
+        
+        <label>Telefone:</label>
+        <input type="text" name="telefone" required placeholder="(xx) xxxxx-xxxx" onkeyup="validarTelefone(this)">
+        <small id="telefone-erro" style="color: var(--danger-color); display: none; margin-top: 5px;">Formato inválido (ex: (92) 99999-8888 ou (92) 8888-7777).</small>
+
+
+        <h3>Serviço ORDINÁRIO</h3>
+        <div class="vehicle-row">
+            <div>
+                <label>Viaturas 4 Rodas:</label>
+                <input type="number" name="ord_v4" min="0" value="0">
+            </div>
+            <div>
+                <label>Viaturas 2 Rodas:</label>
+                <input type="number" name="ord_v2" min="0" value="0">
+            </div>
+            <div>
+                <label>POG:</label>
+                <input type="number" name="ord_pog" min="0" value="0">
+            </div>
+        </div>
+
+        <h3>Serviço de SEG</h3>
+        <div class="vehicle-row">
+            <div>
+                <label>Viaturas 4 Rodas:</label>
+                <input type="number" name="seg_v4" min="0" value="0">
+            </div>
+            <div>
+                <label>Viaturas 2 Rodas:</label>
+                <input type="number" name="seg_v2" min="0" value="0">
+            </div>
+            <div>
+                <label>POG:</label>
+                <input type="number" name="seg_pog" min="0" value="0">
+            </div>
+        </div>
+
+        <h3>Total do Efetivo</h3>
+        <div class="efetivo-row">
+            <div>
+                <label>ORDINÁRIO:</label>
+                <input type="number" name="efetivo_ordinario" min="0" value="0">
+            </div>
+            <div>
+                <label>SEG:</label>
+                <input type="number" name="efetivo_seg" min="0" value="0">
+            </div>
+            <div>
+                </div>
+        </div>
+
+        <button class="submit-btn" type="submit">Enviar Relatório</button>
+    </form>
+
+    <div id="ocorrencias-section">
+        <button type="button" class="close-btn" onclick="fecharOcorrencias()">✕ Fechar</button>
+        <h2 id="titulo-ocorrencias">Relatório de Ocorrências</h2>
+        
+        <div id="lista-ocorrencias">
+            <h3>Ocorrências Registradas</h3>
+            <div id="ocorrencias-container">
+                <p>Nenhuma ocorrência registrada ainda para este município.</p>
+            </div>
+        </div>
+
+        <form id="form-ocorrencia" onsubmit="adicionarOcorrencia(event)">
+            <h3>Nova Ocorrência</h3>
+            
+            <input type="hidden" name="municipio_ocorrencia" id="municipio-ocorrencia">
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                <div>
+                    <label>Horário:</label>
+                    <input type="time" name="horario" required>
+                </div>
+                <div>
+                    <label>Tipo de Ocorrência:</label>
+                    <select name="tipo_ocorrencia" required>
+                        <option value="">Selecione o tipo</option>
+                        <option value="Roubo">Roubo</option>
+                        <option value="Furto">Furto</option>
+                        <option value="Lesão Corporal">Lesão Corporal</option>
+                        <option value="Tráfico de Drogas">Tráfico de Drogas</option>
+                        <option value="Homicídio">Homicídio</option>
+                        <option value="Acidente de Trânsito">Acidente de Trânsito</option>
+                        <option value="Perturbação do Sossego">Perturbação do Sossego</option>
+                        <option value="Violência Doméstica">Violência Doméstica</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+                </div>
+            </div>
+
+            <label>Local da Ocorrência:</label>
+            <input type="text" name="local_ocorrencia" required placeholder="Endereço ou referência do local">
+
+            <label>Descrição da Ocorrência:</label>
+            <textarea name="descricao" required rows="4" placeholder="Descreva detalhadamente a ocorrência..."></textarea>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                <div>
+                    <label>Viatura Responsável:</label>
+                    <input type="text" name="viatura" placeholder="Ex: PM-001">
+                </div>
+                <div>
+                    <label>Status:</label>
+                    <select name="status" required>
+                        <option value="Em Andamento">Em Andamento</option>
+                        <option value="Concluída">Concluída</option>
+                        <option value="Encaminhada">Encaminhada</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="add-occurrence-btn">
+                ➕ Adicionar Ocorrência
+            </button>
+        </form>
+
+        <button onclick="finalizarOcorrencias()" class="submit-btn">
+            📋 Finalizar e Enviar Relatório de Ocorrências
+        </button>
+    </div>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        // Lista completa dos 62 municípios do Amazonas (sem duplicatas)
+        const municipios = [
+            "Alvarães", "Amaturá", "Anamã", "Anori", "Apuí", "Atalaia do Norte", 
+            "Autazes", "Barcelos", "Barreirinha", "Benjamin Constant", "Beruri", 
+            "Boa Vista do Ramos", "Boca do Acre", "Borba", "Caapiranga", "Canutama",
+            "Carauari", "Careiro", "Careiro da Várzea", "Coari", "Codajás", 
+            "Eirunepé", "Envira", "Fonte Boa", "Guajará", "Humaitá", "Ipixuna",
+            "Iranduba", "Itacoatiara", "Itamarati", "Itapiranga", "Japurá", 
+            "Juruá", "Jutaí", "Lábrea", "Manacapuru", "Manaquiri", "Manaus",
+            "Manicoré", "Maraã", "Maués", "Nhamundá", "Nova Olinda do Norte",
+            "Novo Airão", "Novo Aripuanã", "Parintins", "Pauini", "Presidente Figueiredo",
+            "Rio Preto da Eva", "Santa Isabel do Rio Negro", "Santo Antônio do Içá",
+            "São Gabriel da Cachoeira", "São Paulo de Olivença", "São Sebastião do Uatumã",
+            "Silves", "Tabatinga", "Tapauá", "Tefé", "Tonantins", "Uarini",
+            "Urucará", "Urucurituba"
+        ].sort(); // Ordenar alfabeticamente
+
+        const lista = document.getElementById('lista');
+        const mapDiv = document.getElementById('map');
+        let map; // Variável para o mapa Leaflet
+
+        // Criar elementos dos municípios
+        municipios.forEach(mun => {
+            const d = document.createElement('div');
+            d.className = 'mun';
+            d.textContent = mun;
+            
+            let clickCount = 0;
+            let clickTimer = null;
+            
+            d.addEventListener('click', () => {
+                clickCount++;
+                
+                if (clickTimer) {
+                    clearTimeout(clickTimer);
+                }
+                
+                clickTimer = setTimeout(() => {
+                    if (clickCount === 1) {
+                        mostraMapa(mun);
+                    } else if (clickCount === 2) {
+                        abrirForm(mun);
+                    } else if (clickCount >= 3) {
+                        abrirOcorrencias(mun);
+                    }
+                    clickCount = 0;
+                }, 400);
+            });
+            
+            lista.appendChild(d);
+        });
+
+        // Variáveis globais para ocorrências - Agora GLOBAL
+        let ocorrenciasGlobais = [];
+        let proximoNumeroOcorrencia = 1;
+
+        // --- FUNÇÃO PARA MOSTRAR TOAST NOTIFICATIONS ---
+        function showToast(message, type = 'info') { // type pode ser 'success', 'error', 'info'
+            const toastContainer = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+
+            toastContainer.appendChild(toast);
+
+            // Remove o toast após a animação (3.5 segundos)
+            setTimeout(() => {
+                toast.remove();
+            }, 3500);
+        }
+
+        // --- VALIDAÇÃO E MÁSCARA DE TELEFONE ---
+        function validarTelefone(input) {
+            const telefoneErro = document.getElementById('telefone-erro');
+            const regexTelefone = /^\(\d{2}\)\s\d{4,5}-\d{4}$/; 
+
+            if (input.value.length > 0 && !regexTelefone.test(input.value)) {
+                telefoneErro.style.display = 'block';
+                input.style.borderColor = 'var(--danger-color)';
+            } else {
+                telefoneErro.style.display = 'none';
+                input.style.borderColor = 'var(--border-color)';
+            }
+        }
+
+        // Adicionar máscara para o telefone ao carregar a página
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputTelefone = document.querySelector('input[name="telefone"]');
+            if (inputTelefone) {
+                inputTelefone.addEventListener('input', function (e) {
+                    let value = e.target.value.replace(/\D/g, ''); // Remove tudo que não é dígito
+                    let formattedValue = '';
+
+                    if (value.length > 0) {
+                        formattedValue += '(' + value.substring(0, 2);
+                    }
+                    if (value.length > 2) {
+                        formattedValue += ') ' + value.substring(2, 7);
+                    }
+                    if (value.length > 7) { 
+                        formattedValue += '-' + value.substring(7, 11);
+                    } else if (value.length > 6) { 
+                        formattedValue += '-' + value.substring(6, 10);
+                    }
+                    e.target.value = formattedValue;
+                });
+            }
+        });
+
+
+        async function mostraMapa(municipio) {
+            document.getElementById('form').style.display = 'none'; // Close form if open
+            document.getElementById('ocorrencias-section').style.display = 'none'; // Close occurrences if open
+            mapDiv.style.display = 'block';
+            
+            // Inicializar mapa Leaflet (OpenStreetMap)
+            if (!map) {
+                map = L.map('map').setView([-3.0, -61], 6);
+                
+                // Adicionar camada do OpenStreetMap
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                    maxZoom: 18
+                }).addTo(map);
+            }
+            
+            try {
+                // Buscar coordenadas do município via Nominatim (gratuito)
+                const response = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(municipio)},Amazonas,Brasil&format=json&limit=1`);
+                const data = await response.json();
+                
+                if (data && data.length > 0) {
+                    const lat = parseFloat(data[0].lat);
+                    const lon = parseFloat(data[0].lon);
+                    
+                    // Centralizar mapa no município
+                    map.setView([lat, lon], 10);
+                    
+                    // Remover marcador anterior se existir
+                    if (window.currentMarker) {
+                        map.removeLayer(window.currentMarker);
+                    }
+                    
+                    // Adicionar novo marcador
+                    window.currentMarker = L.marker([lat, lon])
+                        .addTo(map)
+                        .bindPopup(`<b>${municipio}</b><br>Amazonas, Brasil`)
+                        .openPopup();
+                } else {
+                    // Fallback para coordenadas aproximadas do Amazonas
+                    map.setView([-3.0, -61], 6);
+                    showToast(`Localização de ${municipio} não encontrada. Mostrando região do Amazonas.`, 'info');
+                }
+            } catch (error) {
+                console.error('Erro ao buscar localização:', error);
+                map.setView([-3.0, -61], 6);
+                showToast('Erro ao carregar localização. Mostrando mapa geral do Amazonas.', 'error');
+            }
+            
+            mapDiv.scrollIntoView({ behavior: "smooth" });
+            // Invalidate size to ensure map renders correctly after display change
+            if (map) {
+                setTimeout(() => {
+                    map.invalidateSize();
+                }, 100);
+            }
+        }
+
+        function abrirForm(mun) {
+            mapDiv.style.display = 'none'; // Close map if open
+            document.getElementById('ocorrencias-section').style.display = 'none'; // Close occurrences if open
+            document.getElementById('form').style.display = 'block';
+            document.getElementById('titulo').textContent = 'Relatório de Força - ' + mun;
+            document.getElementById('fm-municipio').value = mun;
+            
+            // Definir data atual como padrão
+            const hoje = new Date().toISOString().split('T')[0];
+            document.querySelector('input[name="data"]').value = hoje;
+            
+            document.getElementById('form').scrollIntoView({ behavior: "smooth" });
+        }
+
+        function fecharForm() {
+            document.getElementById('form').style.display = 'none';
+            document.getElementById('form').reset();
+            // Reset phone validation on close
+            document.getElementById('telefone-erro').style.display = 'none';
+            document.querySelector('input[name="telefone"]').style.borderColor = 'var(--border-color)';
+        }
+
+        function abrirOcorrencias(mun) {
+            mapDiv.style.display = 'none'; // Close map if open
+            document.getElementById('form').style.display = 'none'; // Close form if open
+            document.getElementById('ocorrencias-section').style.display = 'block';
+            document.getElementById('titulo-ocorrencias').textContent = 'Relatório de Ocorrências - ' + mun;
+            document.getElementById('municipio-ocorrencia').value = mun;
+            
+            // For occurrences, we display the global list
+            atualizarListaOcorrencias();
+            
+            document.getElementById('ocorrencias-section').scrollIntoView({ behavior: "smooth" });
+        }
+
+        function fecharOcorrencias() {
+            document.getElementById('ocorrencias-section').style.display = 'none';
+            document.getElementById('form-ocorrencia').reset();
+            // We don't clear ocorrenciasGlobais here, as it's meant to persist
+            // atualizarListaOcorrencias(); // No need to re-render if section is closed
+        }
+
+        function adicionarOcorrencia(evt) {
+            evt.preventDefault();
+            
+            const formData = new FormData(evt.target);
+            const ocorrencia = {
+                numero: proximoNumeroOcorrencia++, // Use global counter
+                municipio: formData.get('municipio_ocorrencia'),
+                horario: formData.get('horario'),
+                tipo: formData.get('tipo_ocorrencia'),
+                local: formData.get('local_ocorrencia'),
+                descricao: formData.get('descricao'),
+                viatura: formData.get('viatura'),
+                status: formData.get('status'),
+                timestamp: new Date().toLocaleString('pt-BR')
+            };
+            
+            ocorrenciasGlobais.push(ocorrencia);
+            atualizarListaOcorrencias(); // Update displayed list for the current municipality
+            evt.target.reset();
+            
+            // Mostrar confirmação no botão
+            const btn = evt.target.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+            const originalBackground = btn.style.background;
+            btn.innerHTML = '✅ Ocorrência Adicionada!';
+            btn.style.background = 'var(--accent-color)'; 
+            
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.style.background = originalBackground; 
+            }, 2000);
+
+            showToast('Ocorrência adicionada com sucesso!', 'success');
+        }
+
+        function atualizarListaOcorrencias() {
+            const container = document.getElementById('ocorrencias-container');
+            const currentMunicipio = document.getElementById('municipio-ocorrencia').value;
+            // Filter occurrences for the currently selected municipality
+            const ocorrenciasFiltradas = ocorrenciasGlobais.filter(oc => oc.municipio === currentMunicipio);
+
+            if (ocorrenciasFiltradas.length === 0) {
+                container.innerHTML = '<p>Nenhuma ocorrência registrada ainda para este município.</p>';
+                return;
+            }
+            
+            let html = '';
+            ocorrenciasFiltradas.forEach(oc => {
+                // Encontra o índice global da ocorrência no array ocorrenciasGlobais
+                const globalIndex = ocorrenciasGlobais.indexOf(oc);
+
+                html += `
+                    <div class="ocorrencia-item" data-global-index="${globalIndex}"> 
+                        <div class="ocorrencia-header">
+                            <strong>Ocorrência #${oc.numero.toString().padStart(3, '0')}</strong>
+                            <button onclick="removerOcorrencia(${globalIndex})" class="ocorrencia-remove-btn">Remover</button>
+                        </div>
+                        <div class="ocorrencia-details">
+                            <div><strong>Horário:</strong> ${oc.horario}</div>
+                            <div><strong>Tipo:</strong> ${oc.tipo}</div>
+                            <div><strong>Local:</strong> ${oc.local}</div>
+                            <div><strong>Status:</strong> <span class="status-${oc.status.replace(/\s/g, '')}">${oc.status}</span></div>
+                        </div>
+                        ${oc.viatura ? `<div style="font-size: 0.95em;"><strong>Viatura:</strong> ${oc.viatura}</div>` : ''}
+                        <div class="ocorrencia-description"><strong>Descrição:</strong> ${oc.descricao}</div>
+                        <div class="ocorrencia-timestamp">Registrado em: ${oc.timestamp}</div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        function removerOcorrencia(globalIndex) {
+            if (confirm('Tem certeza que deseja remover esta ocorrência?')) {
+                const ocorrenciaElement = document.querySelector(`.ocorrencia-item[data-global-index="${globalIndex}"]`);
+                
+                if (ocorrenciaElement) {
+                    ocorrenciaElement.style.animation = 'fadeOut 0.5s forwards'; // Aplica a animação
+                    setTimeout(() => {
+                        ocorrenciasGlobais.splice(globalIndex, 1);
+                        atualizarListaOcorrencias();
+                        showToast('Ocorrência removida.', 'info');
+                    }, 500); // Espera a animação terminar
+                } else {
+                    // Fallback: se por algum motivo o elemento não for encontrado
+                    ocorrenciasGlobais.splice(globalIndex, 1);
+                    atualizarListaOcorrencias();
+                    showToast('Ocorrência removida.', 'info');
+                }
+            }
+        }
+
+        function gerarPDF(formData, type) {
+            let pdfWindow = window.open('', '_blank');
+            let htmlContent = `
+                <!DOCTYPE html>
+                <html lang="pt-BR">
+                <head>
+                    <title>Relatório de ${type === 'servicos_diarios' ? 'Força' : 'Ocorrências'}</title>
+                    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+                    <style>
+                        body { font-family: 'Roboto', sans-serif; margin: 20px; color: #333; }
+                        h1 { color: #0056b3; text-align: center; margin-bottom: 20px; }
+                        h2 { color: #007bff; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-top: 30px; margin-bottom: 15px; }
+                        h3 { color: #0056b3; border-bottom: 1px dashed #eee; padding-bottom: 5px; margin-top: 20px; margin-bottom: 10px; }
+                        .data-item { margin-bottom: 8px; }
+                        .data-item strong { display: inline-block; width: 150px; color: #555; }
+                        .section { margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid #ddd; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+                        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+                        th { background-color: #f2f2f2; }
+                        .occurrence-item { border: 1px solid #ccc; border-radius: 5px; padding: 15px; margin-bottom: 15px; background-color: #f9f9f9; }
+                        .occurrence-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px dashed #eee; padding-bottom: 5px; }
+                        .occurrence-header strong { font-size: 1.1em; color: #0056b3; }
+                        .occurrence-details { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.95em; margin-top: 10px;}
+                        .occurrence-description { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #eee;}
+                        .occurrence-timestamp { font-size: 0.8em; color: #666; text-align: right; margin-top: 10px; }
+                        .status-Concluída { color: #28a745; }
+                        .status-EmAndamento { color: #ffc107; }
+                        .status-Encaminhada { color: #17a2b8; }
+                    </style>
+                </head>
+                <body>
+                    <h1>Relatório da Polícia Militar do Amazonas</h1>
+            `;
+
+            if (type === 'servicos_diarios') {
+                htmlContent += `<h2>Relatório de Força</h2>`;
+                for (let [key, value] of formData.entries()) {
+                    if (key === 'tipo_formulario' || key === 'hora_envio') continue;
+                    let label = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()); // Format key to readable label
+                    
+                    if (key.startsWith('ord_') || key.startsWith('seg_') || key.startsWith('efetivo_')) {
+                        // These are handled below in their specific sections
+                        continue;
+                    }
+
+                    htmlContent += `<div class="data-item"><strong>${label}:</strong> ${value}</div>`;
+                }
+
+                htmlContent += `
+                    <h3>Serviço ORDINÁRIO</h3>
+                    <div class="data-item"><strong>Viaturas 4 Rodas:</strong> ${formData.get('ord_v4')}</div>
+                    <div class="data-item"><strong>Viaturas 2 Rodas:</strong> ${formData.get('ord_v2')}</div>
+                    <div class="data-item"><strong>POG:</strong> ${formData.get('ord_pog')}</div>
+                    
+                    <h3>Serviço de SEG</h3>
+                    <div class="data-item"><strong>Viaturas 4 Rodas:</strong> ${formData.get('seg_v4')}</div>
+                    <div class="data-item"><strong>Viaturas 2 Rodas:</strong> ${formData.get('seg_v2')}</div>
+                    <div class="data-item"><strong>POG:</strong> ${formData.get('seg_pog')}</div>
+
+                    <h3>Total do Efetivo</h3>
+                    <div class="data-item"><strong>ORDINÁRIO:</strong> ${formData.get('efetivo_ordinario')}</div>
+                    <div class="data-item"><strong>SEG:</strong> ${formData.get('efetivo_seg')}</div>
+                `;
+
+            } else if (type === 'ocorrencias') {
+                const ocorrencias = JSON.parse(formData.get('ocorrencias_json'));
+                const municipio = formData.get('municipio');
+
+                htmlContent += `<h2>Relatório de Ocorrências - ${municipio}</h2>`;
+                htmlContent += `<p><strong>Total de Ocorrências Registradas:</strong> ${ocorrencias.length}</p>`;
+                
+                if (ocorrencias.length > 0) {
+                    ocorrencias.forEach(oc => {
+                        htmlContent += `
+                            <div class="occurrence-item">
+                                <div class="occurrence-header">
+                                    <strong>Ocorrência #${oc.numero.toString().padStart(3, '0')}</strong>
+                                </div>
+                                <div class="occurrence-details">
+                                    <div><strong>Horário:</strong> ${oc.horario}</div>
+                                    <div><strong>Tipo:</strong> ${oc.tipo}</div>
+                                    <div><strong>Local:</strong> ${oc.local}</div>
+                                    <div><strong>Status:</strong> <span class="status-${oc.status.replace(/\s/g, '')}">${oc.status}</span></div>
+                                </div>
+                                ${oc.viatura ? `<div style="font-size: 0.95em;"><strong>Viatura:</strong> ${oc.viatura}</div>` : ''}
+                                <div class="occurrence-description"><strong>Descrição:</strong> ${oc.descricao}</div>
+                                <div class="occurrence-timestamp">Registrado em: ${oc.timestamp}</div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    htmlContent += `<p>Nenhuma ocorrência foi registrada neste relatório.</p>`;
+                }
+            }
+
+            htmlContent += `
+                </body>
+                </html>
+            `;
+
+            pdfWindow.document.write(htmlContent);
+            pdfWindow.document.close();
+            pdfWindow.focus();
+            pdfWindow.print();
+        }
+
+        function finalizarOcorrencias() {
+            const municipio = document.getElementById('municipio-ocorrencia').value;
+            const ocorrenciasDoMunicipio = ocorrenciasGlobais.filter(oc => oc.municipio === municipio);
+
+            if (ocorrenciasDoMunicipio.length === 0) {
+                showToast('Adicione pelo menos uma ocorrência antes de finalizar.', 'error');
+                return;
+            }
+            
+            const btn = document.querySelector('#ocorrencias-section .submit-btn'); 
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Enviando...';
+            
+            const formData = new FormData();
+            formData.append('tipo_formulario', 'ocorrencias');
+            formData.append('municipio', municipio);
+            formData.append('data_relatorio', new Date().toISOString().split('T')[0]);
+            formData.append('hora_envio', new Date().toLocaleTimeString('pt-BR'));
+            formData.append('total_ocorrencias', ocorrenciasDoMunicipio.length);
+            formData.append('ocorrencias_json', JSON.stringify(ocorrenciasDoMunicipio));
+            
+            console.log('Dados sendo enviados (Ocorrências):', [...formData.entries()]);
+            
+            fetch('https://script.google.com/macros/s/AKfycbxrxBwIEqTNXT7eQLMzrPM1RJF2khbACY-1PRHQtwceHK4NJ9bTPvnbFSUomoXfa-xo/exec', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Resposta do servidor (ocorrencias):', data);
+                if (data.status === 'success') {
+                    showToast('Relatório de ocorrências enviado com sucesso!', 'success');
+                    gerarPDF(formData, 'ocorrencias'); 
+                    fecharOcorrencias();
+                } else {
+                    showToast('Erro ao enviar relatório de ocorrências: ' + (data.message || 'Erro desconhecido'), 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Erro:', error);
+                showToast('Erro de conexão. Verifique sua internet e tente novamente.', 'error');
+            })
+            .finally(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            });
+        }
+
+        function enviar(evt) {
+            evt.preventDefault();
+            
+            // Validação final do telefone antes de enviar
+            const inputTelefone = document.querySelector('input[name="telefone"]');
+            const telefoneErro = document.getElementById('telefone-erro');
+            const regexTelefone = /^\(\d{2}\)\s\d{4,5}-\d{4}$/; 
+
+            if (!regexTelefone.test(inputTelefone.value)) {
+                showToast('Por favor, corrija o formato do telefone.', 'error');
+                telefoneErro.style.display = 'block';
+                inputTelefone.style.borderColor = 'var(--danger-color)';
+                return; // Impede o envio se o telefone for inválido
+            }
+
+            const formData = new FormData(evt.target);
+            formData.append('tipo_formulario', 'servicos_diarios');
+            formData.append('hora_envio', new Date().toLocaleTimeString('pt-BR'));
+            
+            const submitBtn = evt.target.querySelector('.submit-btn');
+            const originalText = submitBtn.innerHTML; 
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner"></span> Enviando...'; 
+            
+            fetch('https://script.google.com/macros/s/AKfycbxrxBwIEqTNXT7eQLMzrPM1RJF2khbACY-1PRHQtwceHK4NJ9bTPvnbFSUomoXfa-xo/exec', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Resposta do servidor (serviços):', data);
+                if (data.status === 'success') {
+                    showToast('Relatório de força enviado com sucesso!', 'success');
+                    gerarPDF(formData, 'servicos_diarios'); 
+                    fecharForm();
+                } else {
+                    showToast('Erro ao enviar relatório de força: ' + (data.message || 'Erro desconhecido'), 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Erro:', error);
+                showToast('Erro de conexão. Verifique sua internet e tente novamente.', 'error');
+            })
+            .finally(() => {
+                submitBtn.innerHTML = originalText; 
+                submitBtn.disabled = false;
+            });
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                fecharForm();
+                fecharOcorrencias();
+                if (mapDiv.style.display === 'block') {
+                    mapDiv.style.display = 'none';
+                }
+            }
+            
+            // Shortcut for debug (Ctrl + D)
+            if (e.ctrlKey && e.key === 'd') {
+                e.preventDefault();
+                console.log('=== STATUS ATUAL ===');
+                console.log('Ocorrências carregadas:', ocorrenciasGlobais);
+                console.log('Próximo número de ocorrência:', proximoNumeroOcorrencia);
+                console.log('================');
+            }
+        });
+
+        // Add resize event for the map
+        window.addEventListener('resize', () => {
+            if (map && mapDiv.style.display === 'block') {
+                setTimeout(() => {
+                    map.invalidateSize();
+                }, 100);
+            }
+        });
+    </script>
+</body>
+</html>
